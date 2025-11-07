@@ -1,53 +1,52 @@
-#include "../include/figure.h"
+// Этот файл должен быть включен в figure.h, т.к. содержит реализации шаблонов
 
-Figure::~Figure() {
-    delete[] m_points;
-}
-
-Figure::operator double() const {
+template <Scalar T>
+Figure<T>::operator double() const {
     return calcArea();
 }
 
-size_t Figure::getSize() const {
+template <Scalar T>
+size_t Figure<T>::getSize() const {
     return m_size;
 }
 
-const Point* Figure::getPoints() const {
-    return m_points;
+template <Scalar T>
+const Point<T>* Figure<T>::getPoints() const {
+    return m_points.get();
 }
 
-Figure& Figure::operator=(const Figure& other) {
+template <Scalar T>
+Figure<T>& Figure<T>::operator=(const Figure<T>& other) {
     if (this == &other)
         return *this;
 
-    delete[] m_points;
     m_size = other.m_size;
-    m_points = new Point[m_size];
+    m_points = std::make_unique<Point<T>[]>(m_size);
 
     for (size_t i = 0; i < m_size; ++i)
         m_points[i] = other.m_points[i];
     return *this;
 }
 
-Figure& Figure::operator=(Figure&& other) noexcept {
+template <Scalar T>
+Figure<T>& Figure<T>::operator=(Figure<T>&& other) noexcept {
     if (this == &other)
         return *this;
 
-    delete[] m_points;
-    m_points = other.m_points;
+    m_points = std::move(other.m_points);
     m_size = other.m_size;
-
-    other.m_points = nullptr;
     other.m_size = 0;
     return *this;
 }
 
-std::istream& operator>>(std::istream& is, Figure& figure) {
+template <Scalar T>
+std::istream& operator>>(std::istream& is, Figure<T>& figure) {
     figure.read(is);
     return is;
 }
 
-std::ostream& operator<<(std::ostream& os, const Figure& figure) {
+template <Scalar T>
+std::ostream& operator<<(std::ostream& os, const Figure<T>& figure) {
     figure.print(os);
     return os;
 }
